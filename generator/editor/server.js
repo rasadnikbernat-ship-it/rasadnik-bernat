@@ -145,7 +145,7 @@ function resolvePreview(urlPath) {
   const clean = safeDecode(urlPath.split('?')[0]);
   if (clean === null) return null;
   let rel = clean.replace(/^\/preview\/?/, '');
-  if (rel === '') rel = 'index.html';
+  if (rel === '' || rel.endsWith('/')) rel += 'index.html';
   const full = path.join(ROOT, rel);
   if (!isInside(ROOT, full)) return null;
   // Usporedba bez obzira na velika/mala slova (Windows/macOS datotečni sustavi).
@@ -778,7 +778,7 @@ function runBuild(cwd) {
 // ---------- Odbacivanje neobjavljenih promjena (git) ----------
 
 // Putanje kojima upravlja editor; kod generatora i ostalo se NE diraju.
-const EDITOR_PATHS = ['data.json', 'config.json', 'index.html', 'css', 'scripts', 'docs', 'images'];
+const EDITOR_PATHS = ['data.json', 'config.json', 'index.html', 'en', 'css', 'scripts', 'docs', 'images'];
 
 // GET /api/git-changes — popis necommitanih promjena u putanjama editora.
 async function handleGitChanges(res) {

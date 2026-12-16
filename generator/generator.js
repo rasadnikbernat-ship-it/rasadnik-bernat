@@ -7,7 +7,9 @@ const CleanCSS = require('clean-css');
 const minify = require('html-minifier').minify;
 const { mapCommonTemplates } = require('./common/common');
 const { normalizeSocial } = require('./contact/social');
-const { createLocales, removeCreatedLocales } = require('./locales/locales');
+const { createLocales } = require('./locales/locales');
+const { keepNewlines, localizeHtml, rebaseHtml } = require('./common/lang');
+const { resolveColor, normalizeTheme } = require('./common/theme');
 const { getData } = require('./data');
 const { mapProductsTemplate } = require('./products/products');
 const { mapServicesTemplate } = require('./services/services');
@@ -28,6 +30,7 @@ const MINIFY_JS = true;
 
 const indexHTMLTemplatePath = path.join(__dirname, './index.html');
 const indexPath = path.join(__dirname, '../index.html');
+const indexEnPath = path.join(__dirname, '../en/index.html');
 const scriptTemplatePath = path.join(__dirname, './js/script.js');
 const indexCSSTemplatePath = path.join(__dirname, './css/index.css');
 // Ime skripte = hash sadržaja (stabilno dok se skripta ne promijeni; služi i kao cache-busting).
@@ -39,7 +42,7 @@ const cssIndexPath = path.join(__dirname, '../css/index.css');
 (async () => {
   try {
     const data = getData();
-    await createScripts(data); // prvo: treba hash imena skripte za index.html
+    await createScripts(); // prvo: treba hash imena skripte za index.html
     await createIndexCSS(); // prvo: treba hash za link u index.html
     await createIndexHTML(data);
     createDocs(data);
@@ -48,9 +51,31 @@ const cssIndexPath = path.join(__dirname, '../css/index.css');
   }
 })();
 
+const LANGS = ['hr', 'en'];
+
 async function createIndexHTML(data) {
+  const { contact, ...rest } = data;
+  const locales = createLocales(rest);
+  // Slike koje dijele obje jezične verzije generiraju se jednom.
+  const bannerRel = getDefaultImageRel('banner');
+  let socialRel = bannerRel;
+  try {
+    if (await makeSocialImage(path.join(__dirname, '..', bannerRel), path.join(__dirname, '../images/social.jpg'))) socialRel = 'images/social.jpg';
+  } catch (err) { console.warn('og:image nije generirana:', err.message); }
+  const shared = { bannerRel, socialRel, logo: await getWebLogoPath() };
+  for (const lang of LANGS) {
+    const html = await buildPage(data, lang, locales[lang], shared);
+    const outPath = lang === 'hr' ? indexPath : indexEnPath;
+    mkdirSync(path.dirname(outPath), { recursive: true });
+    await writeFile(outPath, pretty(MINIFY_HTML ? minifyHTML(html) : html));
+  }
+}
+
+// Jedna jezična verzija stranice: hr -> /index.html, en -> /en/index.html.
+async function buildPage(data, lang, locale, shared) {
   const { contact, products, services, about } = data;
   const site = config.site || {};
+  const en = lang === 'en';
   // Redoslijed i vidljivost sekcija (Postavke -> Sekcije).
   const indexHTMLTemplate = (await readFile(indexHTMLTemplatePath, { encoding: 'utf8' }))
     .replaceAll('{{sections.html}}', sectionTokens(site));
@@ -65,23 +90,29 @@ async function createIndexHTML(data) {
   indexHTML = indexHTML.replaceAll('{{currency}}', () => escapeCurrency(config.priceList.currency)).replaceAll('{{scriptName}}', scriptName).replaceAll('{{cssVersion}}', cssVersion);
   // Slike (logo, favicon), meta podaci i tekstovi iz editora.
   indexHTML = indexHTML
-    .replaceAll('{{img:logo}}', await getWebLogoPath())
+    .replaceAll('{{img:logo}}', shared.logo)
     .replaceAll('{{img:favicon.type}}', getDefaultImageMime('favicon'))
     .replaceAll('{{img:favicon}}', getDefaultImagePath('favicon'));
   indexHTML = indexHTML.replaceAll('{{bannerButtons}}', () => renderBannerButtons(site));
   indexHTML = applySectionThemes(indexHTML, site);
-  // Slika za dijeljenje (og:image) iz naslovne slike; preload naslovne slike ubrzava prikaz (LCP).
-  const bannerRel = getDefaultImageRel('banner');
-  let socialRel = bannerRel;
-  try {
-    if (await makeSocialImage(path.join(__dirname, '..', bannerRel), path.join(__dirname, '../images/social.jpg'))) socialRel = 'images/social.jpg';
-  } catch (err) { console.warn('og:image nije generirana:', err.message); }
-  indexHTML = indexHTML.replaceAll('{{bannerPreload}}', () => `<link rel="preload" as="image" href="./${bannerRel.split('/').map(encodeURIComponent).join('/')}" fetchpriority="high">`);
-  indexHTML = applyMeta(indexHTML, site, { image: socialRel });
+  // Preload naslovne slike ubrzava prikaz (LCP).
+  indexHTML = indexHTML.replaceAll('{{bannerPreload}}', () => `<link rel="preload" as="image" href="./${shared.bannerRel.split('/').map(encodeURIComponent).join('/')}" fetchpriority="high">`);
+  const meta = en && locale.meta ? { title: locale.meta.title, description: locale.meta.description } : undefined;
+  indexHTML = applyMeta(indexHTML, site, { image: shared.socialRel, meta, path: en ? 'en/' : '', locale: en ? 'en_GB' : 'hr_HR' });
+  indexHTML = indexHTML.replaceAll('{{themeColor}}', () => resolveColor(normalizeTheme(config.theme), 'navBg'));
   // Kontakt (s istim zadanim poveznicama kao u sekciji Kontakt).
   indexHTML = indexHTML.replaceAll('{{jsonLd}}', () => buildJsonLd({ ...(contact || {}), social: normalizeSocial((contact || {}).social) }));
-  indexHTML = applyTextTokens(indexHTML, site);
-  await writeFile(indexPath, pretty(MINIFY_HTML ? minifyHTML(indexHTML) : indexHTML));
+  indexHTML = applyTextTokens(indexHTML, site, locale);
+  // Aktivni jezik u izborniku.
+  indexHTML = indexHTML.replace(`id="${lang}" class="nav-link nav-link-language"`, `id="${lang}" class="nav-link nav-link-language nav-link-language-active" aria-current="true"`);
+  indexHTML = indexHTML.replaceAll('{{base}}', '');
+  // (en: prijevod se primjenjuje prije očuvanja prijeloma redaka)
+  if (en) {
+    indexHTML = localizeHtml(indexHTML, locale).replace('<html lang="hr">', '<html lang="en">');
+    indexHTML = rebaseHtml(indexHTML);
+  }
+  indexHTML = indexHTML.replaceAll('{{href:hr}}', en ? '../' : './').replaceAll('{{href:en}}', en ? './' : 'en/');
+  return keepNewlines(indexHTML);
 }
 
 // Logo u izborniku prikazuje se 48 px, a logo.png može imati i više MB: za web se generira mala WebP verzija (PDF koristi original).
@@ -128,14 +159,8 @@ async function createIndexCSS() {
   await writeFile(cssIndexPath, outCss);
 }
 
-async function createScripts(data) {
-  const { contact, ...rest } = data;
-  await createLocales(rest);
-  try {
-    await browserifyJS();
-  } finally {
-    await removeCreatedLocales();
-  }
+async function createScripts() {
+  await browserifyJS();
 }
 
 function createDocs(data) {

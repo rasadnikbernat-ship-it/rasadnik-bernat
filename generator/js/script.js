@@ -1,8 +1,3 @@
-const en = require('./en.json');
-const hr = require('./hr.json');
-const lngs = { en, hr };
-const SUPPORTED = ['hr', 'en'];
-
 // localStorage može biti blokiran (privatni način, postavke preglednika) -> nikad ne baca.
 const store = {
   get(key) { try { return window.localStorage.getItem(key); } catch (e) { return null; } },
@@ -19,58 +14,17 @@ function carouselInit() {
     .forEach(el => new bootstrap.Carousel(el));
 }
 
-function translatePage() {
-  document.querySelectorAll('[data-i18n]')
-    .forEach(el => {
-      const key = el.dataset.i18n;
-      el.textContent = i18next.t(key);
-    });
-}
-
-function rerender(lng) {
-  document.querySelectorAll('.nav-link-language-active')
-    .forEach(el => el.classList.remove('nav-link-language-active'));
-  const activeButton = document.getElementById(lng);
-  if (activeButton) activeButton.classList.add('nav-link-language-active');
-  SUPPORTED.forEach((code) => {
-    const b = document.getElementById(code);
-    if (b) b.setAttribute('aria-pressed', code === lng ? 'true' : 'false');
+// Jezične verzije su zasebne stranice (/ i /en/); odabir se pamti da se povratnik vrati na svoj jezik.
+function languageInit() {
+  const current = document.documentElement.lang === 'en' ? 'en' : 'hr';
+  document.querySelectorAll('.nav-link-language').forEach((a) => {
+    a.addEventListener('click', () => store.set('i18nextLng', a.id));
   });
-  document.documentElement.lang = lng;
-  translatePage();
-}
-
-function changeLng(lng) {
-  updatePriceListLinks(lng);
-  i18next.changeLanguage(lng, () => {
-    rerender(lng);
-    store.set('i18nextLng', lng);
-  });
-}
-
-function i18nInit(lng) {
-  i18next
-    .init({
-      lng,
-      debug: false,
-      fallbackLng: 'hr',
-      supportedLngs: ['en', 'hr'],
-      load: 'languageOnly',
-      resources: {
-        en: {
-          translation: en
-        },
-        hr: {
-          translation: hr
-        }
-      }
-    }, (err) => {
-      if (err) return console.error(err);
-      SUPPORTED.forEach((code) => {
-        document.getElementById(code)?.addEventListener('click', (e) => { e.preventDefault(); changeLng(code); });
-      });
-      rerender(i18next.resolvedLanguage);
-    });
+  const stored = store.get('i18nextLng');
+  // Samo s početne stranice, i samo ako je izričito odabran drugi jezik.
+  if (stored && stored !== current && /^\/(index\.html)?$/.test(location.pathname) && current === 'hr' && stored === 'en') {
+    location.replace('en/' + location.search + location.hash);
+  }
 }
 
 function galleryInit() {
@@ -87,8 +41,7 @@ function galleryInit() {
   });
 }
 
-function navbarInit(lng) {
-  updatePriceListLinks(lng);
+function navbarInit() {
   const navbarCollapse = document.getElementById('navbarCollapse');
   const collapse = bootstrap.Collapse.getOrCreateInstance(navbarCollapse, { toggle: false });
 
@@ -113,22 +66,11 @@ function cookiesInit() {
   });
 }
 
-function updatePriceListLinks(lng) {
-  const priceListPDFLink = document.getElementById('price-list-pdf');
-  const priceListXMLLink = document.getElementById('price-list-xml');
-
-  const file = (lngs[lng] || lngs.hr).fileName;
-  if (priceListPDFLink) priceListPDFLink.href = `docs/${file}.pdf`;
-  if (priceListXMLLink) priceListXMLLink.href = `docs/${file}.xml`;
-}
-
 document.addEventListener('DOMContentLoaded', () => {
-  const stored = store.get('i18nextLng');
-  const lng = SUPPORTED.includes(stored) ? stored : 'hr';
   // Kolačići prvi: banner mora raditi i ako se neka vanjska skripta nije učitala.
   safe('cookies', cookiesInit);
-  safe('i18n', () => i18nInit(lng));
+  safe('language', languageInit);
   safe('carousel', carouselInit);
   safe('gallery', galleryInit);
-  safe('navbar', () => navbarInit(lng));
+  safe('navbar', navbarInit);
 });

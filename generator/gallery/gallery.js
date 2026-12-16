@@ -60,7 +60,7 @@ async function mapGalleryTemplate(html) {
         galleryItemTemplate,
         getImagePath(fileName),
         getThumbPath(thumbName),
-        fileName
+        galleryAlt(fileName)
       ) });
     } catch (error) {
       console.error(`Skipping image ${fileName}: ${error}`);
@@ -69,7 +69,7 @@ async function mapGalleryTemplate(html) {
         galleryItemTemplate,
         getImagePath(fileName),
         getImagePath(fileName),
-        fileName
+        galleryAlt(fileName)
       ) });
     }
   }
@@ -87,7 +87,7 @@ async function mapGalleryTemplate(html) {
           galleryItemTemplate,
           getVideoPath(fileName),
           getThumbPath(thumbName),
-          fileName
+          galleryAlt(fileName)
         ) });
       } catch (error) {
         console.error(`Skipping video ${fileName}: ${error}`);
@@ -115,6 +115,14 @@ function orderEntries(entries, order) {
       return a.idx - b.idx;
     })
     .map((x) => x.e);
+}
+
+// Opis slike iz naziva datoteke: bez ekstenzije i broja na kraju; nerazumljivi nazivi (IMG_123...) -> opći opis.
+function galleryAlt(fileName) {
+  const base = String(fileName).replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ').trim();
+  const text = base.replace(/\s*\d+$/, '').trim();
+  if (!text || /^(fb )?img[\s\d]*$/i.test(text) || !/[a-zA-ZčćžšđČĆŽŠĐ]{3}/.test(text)) return 'Fotografija iz galerije';
+  return text;
 }
 
 function getImgGalleryItem(template, href, thumbPath, alt) {

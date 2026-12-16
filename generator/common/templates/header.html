@@ -4,7 +4,7 @@
       <a class="navbar-brand" href="#">
         <img src="{{img:logo}}" alt="RasadnikBernat" width="48" height="48"/>
       </a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="{{t:a11y.toggleNav}}">
         <span class="navbar-toggler-icon"></span>
       </button>
       <div class="collapse navbar-collapse" id="navbarCollapse">
@@ -15,18 +15,18 @@
           <li class="nav-item"><a class="nav-link" href="#gallery" data-i18n="nav.gallery">{{t:nav.gallery}}</a></li>
           <li class="nav-item"><a class="nav-link" href="#contact" data-i18n="nav.contact">{{t:nav.contact}}</a></li>
           <li class="nav-item dropdown">
-            <a class="nav-link dropdown-toggle" href="#" id="priceListDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false" data-i18n="nav.priceList">{{t:nav.priceList}}</a>
+            <button type="button" class="nav-link dropdown-toggle" id="priceListDropdown" data-bs-toggle="dropdown" aria-expanded="false" data-i18n="nav.priceList">{{t:nav.priceList}}</button>
             <ul class="dropdown-menu" aria-labelledby="priceListDropdown">
-              <li><a class="dropdown-item" id="price-list-pdf" href="#" target="_blank" rel="noopener noreferrer">PDF Cjenik</a></li>
-              <li><a class="dropdown-item" id="price-list-xml" href="#" target="_blank" rel="noopener noreferrer">XML Cjenik</a></li>
+              <li><a class="dropdown-item" id="price-list-pdf" href="{{base}}docs/{{t:fileName}}.pdf" target="_blank" rel="noopener noreferrer">PDF Cjenik</a></li>
+              <li><a class="dropdown-item" id="price-list-xml" href="{{base}}docs/{{t:fileName}}.xml" target="_blank" rel="noopener noreferrer">XML Cjenik</a></li>
             </ul>
           </li>
         </ul>
         <ul class="navbar-nav navbar-right">
           <li class="nav-item">
-            <a id='hr' class="nav-link nav-link-language" href="#" role="button" lang="hr" aria-label="HR Hrvatski" aria-pressed="true">HR</a>
+            <a id="hr" class="nav-link nav-link-language" href="{{href:hr}}" hreflang="hr" lang="hr" aria-label="{{t:a11y.langHr}}">HR</a>
             <span class="vd" aria-hidden="true">|</span>
-            <a id='en' class="nav-link nav-link-language" href="#" role="button" lang="en" aria-label="EN English" aria-pressed="false">EN</a>
+            <a id="en" class="nav-link nav-link-language" href="{{href:en}}" hreflang="en" lang="en" aria-label="{{t:a11y.langEn}}">EN</a>
           </li>
         </ul>
       </div>

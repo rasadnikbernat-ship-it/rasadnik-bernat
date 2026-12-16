@@ -1,28 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://rasadnik-bernat.hr/</loc>
+    <xhtml:link rel="alternate" hreflang="hr" href="https://rasadnik-bernat.hr/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://rasadnik-bernat.hr/en/"/>
   </url>
-
   <url>
-    <loc>https://rasadnik-bernat.hr/#products</loc>
+    <loc>https://rasadnik-bernat.hr/en/</loc>
+    <xhtml:link rel="alternate" hreflang="hr" href="https://rasadnik-bernat.hr/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://rasadnik-bernat.hr/en/"/>
   </url>
-
-  <url>
-    <loc>https://rasadnik-bernat.hr/#services</loc>
-  </url>
-
-  <url>
-    <loc>https://rasadnik-bernat.hr/#about</loc>
-  </url>
-
-  <url>
-    <loc>https://rasadnik-bernat.hr/#gallery</loc>
-  </url>
-
-  <url>
-    <loc>https://rasadnik-bernat.hr/#contact</loc>
-  </url>
-
 </urlset>

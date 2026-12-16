@@ -90,9 +90,9 @@ async function getProductHTML(item, htmlTemplates) {
   let imageTop = {};
   if (fileNames.length > 0) {
     fileNames.forEach((fileName, index) => {
-      const alt = getImageAlt(fileName, item.hr_name);
+      const alt = getImageAlt(index, fileNames.length, item.hr_name);
       const imagePath = getImagePath(item.imageDir, fileName);
-      if (index === 0) imageTop = { imagePath, alt, fileName };
+      if (index === 0) imageTop = { imagePath, alt: item.hr_name, fileName };
       carouselButtons.push(getCarouselBtn(item, alt, index, productCarouselSlideBtnTemplate));
       carouselItems.push(getCarouselItem(imagePath, alt, index, productCarouselItemTemplate));
     });
@@ -149,8 +149,8 @@ function getImagePath(imageDir, fileName) {
   return `${imagesPath}/${imageDir}/${fileName}`;
 }
 
-function getImageAlt(fileName, name) {
-  return `${name} | ${fileName.replace(/\.[^.]+$/, '')}`;
+function getImageAlt(index, total, name) {
+  return total > 1 ? `${name} (${index + 1}/${total})` : `${name}`;
 }
 
 module.exports = {

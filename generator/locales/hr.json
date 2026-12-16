@@ -23,5 +23,13 @@
   "cookieAccept": "OK",
   "followUs": "Pratite nas:",
   "comingSoon": "Uskoro...",
-  "cookie-banner": "Ova web stranica koristi nužne kolačiće i Google Maps za ispravan prikaz sadržaja. Korištenjem stranice pristajete na uporabu kolačića."
+  "cookie-banner": "Ova web stranica koristi nužne kolačiće i Google Maps za ispravan prikaz sadržaja. Korištenjem stranice pristajete na uporabu kolačića.",
+  "a11y": {
+    "toggleNav": "Otvori izbornik",
+    "close": "Zatvori",
+    "langHr": "Hrvatski",
+    "langEn": "English",
+    "skip": "Preskoči na sadržaj",
+    "mapTitle": "Karta lokacije"
+  }
 }

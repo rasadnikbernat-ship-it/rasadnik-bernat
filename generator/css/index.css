@@ -113,10 +113,10 @@ body {
 .sec-t1 { --sec-line: var(--t1-text); background: var(--t1-bg); color: var(--t1-text); }
 .sec-t2 { --sec-line: var(--t2-text); background: var(--t2-bg); color: var(--t2-text); }
 
-.sec-t1 :is(.services-header, .service-header, .about-header, .ci-content h2, .gallery-header, .contact-header) {
+.sec-t1 :is(.services-header, .service-header, .about-header, .ci-content h3, .gallery-header, .contact-header) {
   color: var(--t1-heading);
 }
-.sec-t2 :is(.services-header, .service-header, .about-header, .ci-content h2, .gallery-header, .contact-header) {
+.sec-t2 :is(.services-header, .service-header, .about-header, .ci-content h3, .gallery-header, .contact-header) {
   color: var(--t2-heading);
 }
 
@@ -385,7 +385,7 @@ body {
   font-size: 16px;
 }
 
-.contact-right > iframe {
+.contact-right iframe {
   width: 100% !important;
   height: 100% !important;
   border: 1px solid var(--sec-line) !important;
@@ -425,7 +425,7 @@ body {
   justify-content: center;
 }
 
-.ci-content h2 {
+.ci-content h3 {
   padding-bottom: 10px;
   text-align: center;
   text-transform: uppercase;

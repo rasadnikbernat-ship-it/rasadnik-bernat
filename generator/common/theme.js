@@ -139,4 +139,4 @@ function buildThemeCss(theme, urlPrefix = '../fonts/') {
   return { head, tail };
 }
 
-module.exports = { COLORS, FONTS, RANGES, HEX, findFont, normalizeTheme, buildFontFaces, buildThemeCss };
+module.exports = { resolveColor, COLORS, FONTS, RANGES, HEX, findFont, normalizeTheme, buildFontFaces, buildThemeCss };

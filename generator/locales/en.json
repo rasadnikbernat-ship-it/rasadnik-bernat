@@ -13,7 +13,7 @@
     "details": "Details",
     "soldOut": "Sold out"
   },
-  "carousel" : {
+  "carousel": {
     "control": {
       "prev": "Previous",
       "next": "Next"
@@ -23,5 +23,17 @@
   "cookieAccept": "OK",
   "followUs": "Follow us:",
   "comingSoon": "Coming soon...",
-  "cookie-banner": "This website uses essential cookies and Google Maps to ensure proper functionality and display of content. By continuing to use this site, you agree to the use of cookies."
+  "cookie-banner": "This website uses essential cookies and Google Maps to ensure proper functionality and display of content. By continuing to use this site, you agree to the use of cookies.",
+  "a11y": {
+    "toggleNav": "Toggle navigation",
+    "close": "Close",
+    "langHr": "Hrvatski",
+    "langEn": "English",
+    "skip": "Skip to content",
+    "mapTitle": "Location map"
+  },
+  "meta": {
+    "title": "Rasadnik Bernat | Oak and chestnut seedlings, reforestation",
+    "description": "Rasadnik Bernat offers oak, chestnut and other forest tree seedlings and reforestation services across Croatia. Container-grown and bare-root seedlings for private and professional projects."
+  }
 }

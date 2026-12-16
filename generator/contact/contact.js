@@ -30,7 +30,7 @@ async function mapContactTemplate(html, contact) {
 
 // Pristupačnost: iframe mora imati title (zalijepljeni Google Maps kod ga obično nema).
 function withIframeTitle(html) {
-  return String(html).replace(/<iframe\b(?![^>]*\btitle=)/gi, '<iframe title="Karta lokacije"');
+  return String(html).replace(/<iframe\b(?![^>]*\btitle=)/gi, '<iframe title="{{t:a11y.mapTitle}}"');
 }
 
 module.exports = {

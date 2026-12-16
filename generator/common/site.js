@@ -72,8 +72,9 @@ function escapeHtml(s) {
 }
 
 // {{t:ključ}} -> HR tekst (escapean). Nepoznat ključ ostaje prazan.
-function applyTextTokens(html, site) {
-  const hr = applyTextOverrides(baseHr, 'hr', site);
+// locale: već spojen rječnik jezika stranice (zadani tekstovi + korisnički tekstovi + config).
+function applyTextTokens(html, site, locale) {
+  const hr = locale || applyTextOverrides(baseHr, 'hr', site);
   return html.replace(/\{\{t:([\w.-]+)\}\}/g, (_, key) => {
     const v = getByPath(hr, key);
     return typeof v === 'string' ? escapeHtml(v) : '';
@@ -355,13 +356,15 @@ function siteUrl() {
 
 // opts: { image: 'images/....' (relativno na root; za pregled pri dijeljenju linka) }
 function applyMeta(html, site, opts = {}) {
-  const m = resolveSite(site).meta;
+  const m = { ...resolveSite(site).meta, ...(opts.meta || {}) };
   const base = siteUrl();
   const image = opts.image ? base + String(opts.image).replace(/^\.?\//, '').split('/').map(encodeURIComponent).join('/') : base + 'images/social.jpg';
   return html
     .replaceAll('{{meta:title}}', () => escapeHtml(m.title))
     .replaceAll('{{meta:description}}', () => escapeHtml(m.description))
     .replaceAll('{{meta:image}}', () => escapeHtml(image))
+    .replaceAll('{{page:url}}', () => escapeHtml(base + (opts.path || '')))
+    .replaceAll('{{page:locale}}', () => escapeHtml(opts.locale || 'hr_HR'))
     .replaceAll('{{meta:url}}', () => escapeHtml(base));
 }
 
@@ -369,7 +372,7 @@ function applyMeta(html, site, opts = {}) {
 // Adresa u obliku "Ulica br, poštanski broj, mjesto" (kao u editoru); dijelovi koji nedostaju se izostave.
 function buildJsonLd(contact = {}) {
   const base = siteUrl();
-  const ld = { '@context': 'https://schema.org', '@type': 'LocalBusiness', name: 'Rasadnik Bernat', url: base.replace(/\/$/, '') };
+  const ld = { '@context': 'https://schema.org', '@type': 'LocalBusiness', name: 'Rasadnik Bernat', url: base.replace(/\/$/, ''), image: base + 'images/social.jpg', inLanguage: ['hr', 'en'] };
   const tel = String(contact.number || '').replace(/[^\d+]/g, '');
   if (tel) ld.telephone = tel;
   if (contact.mail) ld.email = String(contact.mail).trim();
